@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业智能工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 左栏：WPS 工作上下文 -->
+    <aside class="context-panel" aria-label="工作上下文">
+      <header class="context-header">
+        <div>
+          <h1>工作上下文</h1>
+          <p class="context-subtitle">WPS 内容 · 演示数据</p>
+        </div>
+      </header>
+      <div class="context-body">
+        <div class="work-package">
+          <h2 class="work-package-title">项目周会复盘</h2>
+          <p class="work-package-hint">选择需要处理的 WPS 内容，交由 Comate 分析</p>
+        </div>
+        <div id="contextCards" class="context-cards" aria-label="WPS 上下文卡片"></div>
+        <div id="contextSummaryInline" class="context-summary-inline" aria-live="polite"></div>
+      </div>
+    </aside>
+
+    <!-- 左栏拖拽条 -->
+    <div class="resizer" data-panel="left" aria-label="调整左栏宽度"></div>
+
+    <!-- 中栏：Comate 智能处理 -->
+    <section class="comate-panel" aria-label="智能协作任务">
+      <header class="comate-header">
+        <div>
+          <h1>智能协作任务</h1>
+          <p class="task-subtitle">WPS Comate · 演示模式</p>
+        </div>
+        <div class="header-actions">
+          <span class="mode-badge">演示模式</span>
+          <button id="newTaskBtn" class="new-task-btn" aria-label="新建任务">＋ 新建任务</button>
+          <details class="history-popover" id="historyPopover">
+            <summary class="history-toggle-btn" id="historyToggleBtn" aria-label="历史任务">历史任务</summary>
+            <div id="historyList" class="history-list" role="listbox" aria-label="历史任务列表"></div>
+          </details>
+        </div>
+      </header>
+      <div class="comate-content">
+        <section class="chat-area">
+          <div id="contextSummary" class="context-summary" aria-live="polite"></div>
+          <div class="demo-flow-hint">
+            <span>1 选择 WPS 内容</span>
+            <span>→</span>
+            <span>2 Comate 分析处理</span>
+            <span>→</span>
+            <span>3 企业承接待办</span>
+          </div>
+          <section class="new-task-hero" aria-label="新任务启动">
+            <div class="comate-mark">◔</div>
+            <h2>有什么可以帮你？</h2>
+            <div class="quick-demos" role="group" aria-label="快捷演示场景">
+              <button class="quick-demo-btn" data-demo-prompt="整理会议纪要"><span class="quick-icon">📋</span><span class="quick-label">整理会议纪要</span></button>
+              <button class="quick-demo-btn" data-demo-prompt="汇总项目周报"><span class="quick-icon">📊</span><span class="quick-label">汇总项目周报</span></button>
+              <button class="quick-demo-btn" data-demo-prompt="识别风险与待办"><span class="quick-icon">⚠️</span><span class="quick-label">识别风险与待办</span></button>
+            </div>
+          </section>
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+          <div class="chat-input-area">
+            <div class="comate-composer">
+              <textarea id="chatInput" placeholder="描述你想完成的任务，输入 @ 可以添加 WPS 内容" rows="2"></textarea>
+              <div class="toolbar">
+                <div class="composer-tools">
+                  <button class="round-tool" data-demo-action="添加 WPS 内容" aria-label="添加 WPS 内容">＋</button>
+                </div>
+                <div class="composer-actions">
+                  <button id="sendBtn" class="send-btn" disabled aria-label="发送消息">↑</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 右栏拖拽条 -->
+    <div class="resizer" data-panel="right" aria-label="调整右栏宽度"></div>
+
+    <!-- 右栏：企业执行与反馈 -->
+    <aside class="todo-panel" id="todoPanel" aria-label="执行与反馈">
+      <header class="panel-header">
+        <div>
+          <h2>执行与反馈</h2>
+          <p class="todo-subtitle">企业 OA · 演示数据</p>
+        </div>
+        <button id="todoCloseBtn" class="icon-button mobile-only" aria-label="关闭面板">×</button>
+      </header>
+
+      <!-- 待办区域（统一面板） -->
+      <div class="todo-section">
+        <div class="todo-section-header">
+          <h3>OA 待办</h3>
+          <span class="demo-badge">演示数据</span>
+        </div>
+        <div class="todo-filter">
+          <div class="segmented" role="group" aria-label="待办状态">
+            <button class="status-btn active" data-status="all">全部</button>
+            <button class="status-btn" data-status="approving">审批中</button>
+            <button class="status-btn" data-status="completed">已结束</button>
+          </div>
+          <label class="sr-only" for="todoSearch">搜索待办</label>
+          <input id="todoSearch" placeholder="搜索标题或编号">
+          <p id="todoCount" class="todo-count"></p>
+        </div>
+        <div id="todoPanelContent" class="todo-panel-content" aria-live="polite"></div>
+        <button id="todoAddBtn" class="add-button" aria-label="新建待办">新建待办</button>
+      </div>
+    </aside>
+  </main>
+  <button id="todoToggle" class="todo-toggle" aria-controls="todoPanel" aria-expanded="false">执行</button>
+  <div id="todoModal" class="modal-overlay" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="todoModalTitle">
+      <h2 id="todoModalTitle">新建待办</h2>
+      <label>标题<input id="todoTitleInput" maxlength="100" placeholder="请输入待办标题"></label>
+      <label>状态<select id="todoTypeSelect"><option value="approving">审批中</option><option value="completed">已结束</option></select></label>
+      <div class="modal-actions">
+        <button id="todoCancelBtn">取消</button>
+        <button id="todoConfirmBtn" class="primary-button">创建</button>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script src="host-adapter.js"></script>
+  <script src="frontend/demo-task-data.js"></script>
+  <script src="data-service.js"></script>
+  <script src="frontend/state.js"></script>
+  <script src="frontend/renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
