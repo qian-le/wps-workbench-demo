@@ -16,151 +16,76 @@ const make = (tag, text, className) => {
 };
 
 /**
- * 渲染上下文卡片
+ * 渲染专职工作会话目录。
  * @param {Object} state - 状态对象
  * @param {Object} actions - 动作回调
  */
-function renderContextCards(state, actions = {}) {
-  const container = $('contextCards');
+function renderSessionList(state, actions = {}) {
+  const container = $('sessionList');
   if (!container) return;
   container.replaceChildren();
 
-  state.contextGroups.forEach((group) => {
-    const section = make('section', null, 'context-group');
-    const label = make('h3', group.label, 'context-group-label');
-    section.append(label);
-
-    group.cards.forEach((card) => {
-      const article = make('article', null, 'context-card');
-      article.setAttribute('aria-pressed', String(state.selectedContexts.has(card.id)));
-      if (state.selectedContexts.has(card.id)) {
-        article.classList.add('card-selected-animate');
-      }
-
-      const header = make('div', null, 'card-header');
-      const icon = make('span', card.icon, `card-icon ${card.type}`);
-      const info = make('div', null, 'card-info');
-      info.append(make('strong', card.title), make('small', card.info));
-      if (card.detail) {
-        info.append(make('span', card.detail, 'card-detail'));
-      }
-      header.append(icon, info);
-
-      const actionsDiv = make('div', null, 'card-actions');
-
-      const selectBtn = make('button',
-        state.selectedContexts.has(card.id) ? '已选择 ✓' : '选择',
-        'card-select-btn'
-      );
-      selectBtn.type = 'button';
-      selectBtn.setAttribute('aria-pressed', String(state.selectedContexts.has(card.id)));
-      selectBtn.addEventListener('click', () => {
-        if (actions.onToggleContext) {
-          actions.onToggleContext(card.id);
-        }
-      });
-
-      const openLink = make('a', '在 WPS 中打开', 'card-open-link');
-      openLink.href = card.deeplink;
-      openLink.setAttribute('aria-label', `在 WPS 中打开 ${card.title}`);
-
-      actionsDiv.append(selectBtn, openLink);
-      article.append(header, actionsDiv);
-      section.append(article);
-    });
-
-    container.append(section);
-  });
-}
-
-/**
- * 渲染上下文摘要
- * @param {Object} state - 状态对象
- */
-function renderContextSummary(state) {
-  const allCards = state.contextGroups.flatMap((g) => g.cards);
-  const selectedCards = allCards.filter((c) => state.selectedContexts.has(c.id));
-
-  // 左栏内联摘要
-  const inline = $('contextSummaryInline');
-  if (inline) {
-    if (selectedCards.length > 0) {
-      inline.classList.add('visible');
-      inline.replaceChildren();
-      const text = make('span', `已选择 ${selectedCards.length} 项内容`);
-      const tags = make('div', null, 'summary-tags');
-      selectedCards.forEach((c) => {
-        tags.append(make('span', c.title, 'summary-tag'));
-      });
-      inline.append(text, tags);
-    } else {
-      inline.classList.remove('visible');
-      inline.replaceChildren();
-    }
-  }
-
-  // 中栏摘要
-  const middle = $('contextSummary');
-  if (middle) {
-    if (selectedCards.length > 0) {
-      middle.classList.add('visible');
-      middle.replaceChildren();
-      const label = make('span', `已选择 ${selectedCards.length} 项 WPS 内容`, 'summary-label');
-      const items = make('div', null, 'summary-items');
-      selectedCards.forEach((c) => {
-        items.append(make('span', c.title, 'summary-item'));
-      });
-      middle.append(label, items);
-    } else {
-      middle.classList.remove('visible');
-      middle.replaceChildren();
-    }
-  }
-}
-
-/**
- * 更新输入框占位符
- * @param {Object} state - 状态对象
- */
-function updateComposerPlaceholder(state) {
-  const allCards = state.contextGroups.flatMap((g) => g.cards);
-  const selectedCards = allCards.filter((c) => state.selectedContexts.has(c.id));
-  const input = $('chatInput');
-
-  if (input) {
-    if (selectedCards.length > 0) {
-      const names = selectedCards.map((c) => c.title).join('、');
-      input.placeholder = `基于 ${names}，你想完成什么任务？`;
-    } else {
-      input.placeholder = '描述你想完成的任务，输入 @ 可以添加 WPS 内容';
-    }
-  }
-}
-
-/**
- * 渲染会话历史
- * @param {Object} state - 状态对象
- * @param {Object} actions - 动作回调
- */
-function renderHistory(state, actions = {}) {
-  const list = $('historyList');
-  if (!list) return;
-  list.replaceChildren();
-
   state.comateSessions.forEach((chat) => {
-    const button = make('button', null,
-      `history-item${chat.id === state.currentChatId ? ' active' : ''}`
+    const button = make(
+      'button',
+      null,
+      `session-item${chat.id === state.currentChatId ? ' active' : ''}`
     );
     button.type = 'button';
     button.setAttribute('role', 'option');
-    button.append(make('strong', chat.name), make('small', chat.time));
+    button.setAttribute('aria-selected', String(chat.id === state.currentChatId));
+
+    const avatar = make('span', chat.avatar || chat.name.slice(0, 1), 'session-avatar');
+    const main = make('span', null, 'session-item-main');
+    const heading = make('span', null, 'session-item-heading');
+    heading.append(make('strong', chat.name), make('time', chat.time || ''));
+    main.append(heading, make('span', chat.purpose || '', 'session-purpose'));
+
+    const capabilities = Array.isArray(chat.capabilities) ? chat.capabilities : [];
+    const names = capabilities.slice(0, 2).map((item) => item.name).join(' · ');
+    const extra = capabilities.length > 2 ? ` +${capabilities.length - 2}` : '';
+    const capabilityText = names ? `${names}${extra}` : '待配置能力';
+    const footer = make('span', null, 'session-item-footer');
+    footer.append(make('span', `✦ ${capabilityText}`, 'session-capability-badge'));
+    if (chat.unread > 0) {
+      footer.append(make('span', String(chat.unread), 'session-unread'));
+    }
+    main.append(footer);
+    button.append(avatar, main);
     button.addEventListener('click', () => {
-      if (actions.onSwitchChat) {
-        actions.onSwitchChat(chat.id);
-      }
+      if (actions.onSwitchSession) actions.onSwitchSession(chat.id);
     });
-    list.append(button);
+    container.append(button);
   });
+}
+
+/**
+ * 更新当前专职会话标题。
+ * @param {Object} state - 状态对象
+ */
+function renderSessionHeader(state) {
+  const chat = state.comateSessions.find((item) => item.id === state.currentChatId);
+  if (!chat) return;
+
+  const title = $('activeSessionTitle');
+  const role = $('activeSessionRole');
+  const purpose = $('activeSessionPurpose');
+
+  if (title) title.textContent = chat.name;
+  if (role) role.textContent = chat.roleName;
+  if (purpose) purpose.textContent = chat.purpose;
+}
+
+/**
+ * 按当前工作职责更新输入提示。
+ * @param {Object} state - 状态对象
+ */
+function updateComposerPlaceholder(state) {
+  const chat = state.comateSessions.find((item) => item.id === state.currentChatId);
+  const input = $('chatInput');
+  if (input) {
+    input.placeholder = chat?.placeholder || '向当前智能体发送消息';
+  }
 }
 
 /**
@@ -169,20 +94,13 @@ function renderHistory(state, actions = {}) {
  * @param {Object} actions - 动作回调
  */
 function renderMessages(state, actions = {}) {
-  const chatArea = document.querySelector('.chat-area');
-  if (chatArea) {
-    chatArea.classList.toggle('new-task-mode', state.isNewTask);
-  }
-
   const box = $('chatMessages');
   if (!box) return;
   box.replaceChildren();
 
-  if (state.isNewTask) return;
-
   const chat = state.comateSessions.find(c => c.id === state.currentChatId);
   if (!chat || !chat.messages.length) {
-    box.append(make('div', '这是一个新的演示对话。可以让我整理会议纪要、起草协作通知或创建待办。', 'empty-state'));
+    box.append(make('div', '开始对话吧，我会围绕当前工作职责协助你。', 'empty-state'));
     return;
   }
 
@@ -211,13 +129,16 @@ function renderMessages(state, actions = {}) {
       body.append(files);
     }
 
+    if (message.activity) {
+      body.append(make('div', `✓ 已完成 · ${message.activity}`, 'message-activity'));
+    }
     body.append(make('div', message.content, 'message-content'));
-    row.append(make('span', type === 'user' ? '我' : 'C', 'avatar'), body);
+    row.append(make('span', type === 'user' ? '我' : (chat.avatar || 'C'), 'avatar'), body);
     box.append(row);
   });
 
   if (state.replyPending) {
-    box.append(make('div', 'Comate 正在基于演示数据整理协作建议…', 'typing'));
+    box.append(make('div', `${chat.roleName || '智能助理'}正在处理演示请求…`, 'typing'));
   }
 
   box.scrollTop = box.scrollHeight;
@@ -940,10 +861,9 @@ function toast(text) {
 
 // 导出渲染函数
 window.Renderer = {
-  renderContextCards,
-  renderContextSummary,
+  renderSessionList,
+  renderSessionHeader,
   updateComposerPlaceholder,
-  renderHistory,
   renderMessages,
   renderTodos,
   renderTodoPanel,

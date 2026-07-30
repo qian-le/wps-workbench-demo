@@ -11,10 +11,6 @@
 function createStateManager(initialState = {}) {
   // 内部状态
   let state = {
-    // 上下文
-    contextGroups: [],
-    selectedContexts: new Set(),
-    
     // 会话
     comateSessions: [],
     currentChatId: null,
@@ -26,7 +22,6 @@ function createStateManager(initialState = {}) {
     
     // 聊天状态
     replyPending: false,
-    isNewTask: false,
     
     // 待办状态（统一 TodoPanel）
     todoPanel: {
@@ -124,41 +119,30 @@ function createStateManager(initialState = {}) {
   }
 
   /**
-   * 添加会话
-   * @param {Object} chat - 会话对象
-   */
-  function addChat(chat) {
-    setState(prev => ({
-      comateSessions: [chat, ...prev.comateSessions],
-      currentChatId: chat.id
-    }));
-  }
-
-  /**
    * 切换会话
    * @param {string} chatId - 会话 ID
    */
   function switchChat(chatId) {
-    setState({
+    setState(prev => ({
       currentChatId: chatId,
-      isNewTask: false
-    });
+      replyPending: false,
+      comateSessions: prev.comateSessions.map((chat) => ({
+        ...chat,
+        unread: chat.id === chatId ? 0 : chat.unread
+      }))
+    }));
   }
 
   /**
-   * 切换上下文选择
-   * @param {string} contextId - 上下文 ID
+   * 新建并进入一个专职工作会话
+   * @param {Object} session - 会话对象
    */
-  function toggleContext(contextId) {
-    setState(prev => {
-      const newSelected = new Set(prev.selectedContexts);
-      if (newSelected.has(contextId)) {
-        newSelected.delete(contextId);
-      } else {
-        newSelected.add(contextId);
-      }
-      return { selectedContexts: newSelected };
-    });
+  function addSession(session) {
+    setState(prev => ({
+      comateSessions: [session, ...prev.comateSessions],
+      currentChatId: session.id,
+      replyPending: false
+    }));
   }
 
   /**
@@ -175,9 +159,8 @@ function createStateManager(initialState = {}) {
           return {
             ...chat,
             messages: [...chat.messages, message],
-            name: chat.name === '新对话' && message.type === 'user'
-              ? message.content.slice(0, 14)
-              : chat.name
+            lastMessage: message.content.slice(0, 26),
+            time: '刚刚'
           };
         }
         return chat;
@@ -235,9 +218,8 @@ function createStateManager(initialState = {}) {
     getState,
     getCurrentChat,
     getFilteredTodos,
-    addChat,
+    addSession,
     switchChat,
-    toggleContext,
     addMessage,
     selectTask,
     setTaskDetail,

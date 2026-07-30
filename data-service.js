@@ -9,138 +9,155 @@ window.DataService = (() => {
     { id: 'AF20260724004', taskId: 'task-AF20260724004', affairId: 'AF20260724004', workflowInstanceId: 'WF20260724004', businessNumber: 'AP-2026-012', title: '归档产品发布复盘文档', status: 'completed', owner: '王蕾', date: '昨天' }
   ];
 
-  const workContextGroups = [
-    {
-      id: 'today',
-      label: '今天的工作',
-      cards: [
-        {
-          id: 'ctx-meeting',
-          type: 'meeting',
-          icon: '📅',
-          title: '项目周会',
-          info: '今天 10:00 · 协作空间 V2.0',
-          detail: '5人参会 · 陈静主持',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=meeting'
-        },
-        {
-          id: 'ctx-document',
-          type: 'document',
-          icon: '📄',
-          title: '项目周会纪要.docx',
-          info: '今天更新 · WPS 云文档',
-          detail: '刘洋 · 30分钟前编辑',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=document'
-        },
-        {
-          id: 'ctx-message',
-          type: 'message',
-          icon: '💬',
-          title: '产品协作项目群',
-          info: '3 条未读 · 风险与进度讨论',
-          detail: '12位成员 · 王蕾最后发言',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=message'
-        }
-      ]
-    },
-    {
-      id: 'recent',
-      label: '最近访问',
-      cards: [
-        {
-          id: 'ctx-calendar',
-          type: 'calendar',
-          icon: '📆',
-          title: '客户方案评审',
-          info: '明天 10:30 · 在线会议',
-          detail: '3人参会 · 陈静组织',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=calendar'
-        },
-        {
-          id: 'ctx-recent-doc',
-          type: 'document',
-          icon: '📊',
-          title: 'Q3 产品路线图.xlsx',
-          info: '昨天更新 · WPS 云文档',
-          detail: '陈静 · 共享给5人',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=document'
-        },
-        {
-          id: 'ctx-todo',
-          type: 'todo',
-          icon: '✅',
-          title: '待办事项',
-          info: '2项待审批 · 1项已结束',
-          detail: 'OA系统同步',
-          deeplink: 'ksoxz://xz.wps.cn/home?tab=message'
-        }
-      ]
-    }
-  ];
-
   const data = {
     comateSessions: [
       {
-        id: 'comate-1',
-        name: '项目周会复盘',
-        kind: 'AI 任务 · 项目协作',
-        avatar: '复',
-        time: '10:20',
-        lastMessage: '本周关键进展和风险已整理完成。',
-        unread: 1,
-        messages: [
-          {
-            type: 'comate',
-            content: '项目周会复盘分析完成，以下为整理结果：\n\n本周关键进展\n• 协作空间 V2.0 设计评审通过\n• 前端框架搭建完成，核心组件进入联调\n• WPS 原生能力接入方案已确认\n\n当前风险\n• 接口联调延期 2 天，需协调测试资源\n• 待开通通讯录权限影响用户同步\n\n待确认事项\n• 中栏 Comate 嵌入技术方案需金山确认\n• OA 对接范围待业务方确认\n\n下一步建议\n• 优先解决接口联调阻塞\n• 启动 OA 需求调研',
-            files: [
-              { type: 'DOCX', name: '项目周会纪要.docx', icon: 'W' },
-              { type: 'XLSX', name: 'Q3项目路线图.xlsx', icon: 'X' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'comate-2',
-        name: '销售周会纪要整理',
-        kind: 'AI 任务 · 文档处理',
-        avatar: '销',
-        time: '昨天',
-        lastMessage: '已提取关键销售指标和行动项。',
+        id: 'comate-today',
+        name: '今日任务',
+        roleName: '今日任务助理',
+        capabilities: [
+          { id: 'today-task-summary', name: '今日任务汇总' },
+          { id: 'deadline-reminder', name: '临期任务提醒' },
+          { id: 'task-management-tracking', name: '任务管理与跟踪' }
+        ],
+        defaultActivity: '今日任务汇总',
+        purpose: '每天汇总日程、待办和重点工作',
+        placeholder: '继续询问今日任务，例如：只看今天到期的事项',
+        demoReply: '已重新检查当前演示数据。你可以继续问我：哪些任务今天到期、哪些事项需要优先处理，或帮你按时间安排执行顺序。',
+        avatar: '今',
+        time: '刚刚',
+        lastMessage: '今天 6 项安排，2 项需要优先处理',
         unread: 0,
         messages: [
           {
             type: 'comate',
-            content: '销售周会纪要整理完成：\n\n关键指标\n• 本周签约金额：120 万\n• 新增客户：8 家\n• 回款率：85%\n\n行动项\n• 刘洋跟进 A 客户合同（周五前）\n• 王蕾准备下周提案'
+            activity: '今日任务汇总',
+            content: '早上好，已完成 7 月 30 日今日任务汇总。\n\n今天共有 6 项安排\n\n优先处理\n• 09:30 审批 Q3 协作空间预算（今天到期）\n• 11:00 确认销售周会会议纪要（需要回复）\n\n日程安排\n• 10:00 项目周会｜协作空间 V2.0\n• 14:30 客户方案评审｜线上会议\n\n继续推进\n• 完成 WPS 工作台宿主验证\n• 整理泛微 OA 接入问题清单\n\n建议先处理两项临期任务；右侧“执行与反馈”已同步展示相关事项。'
           }
         ]
       },
       {
-        id: 'comate-3',
-        name: '项目风险分析',
-        kind: 'AI 任务 · 风险识别',
-        avatar: '险',
+        id: 'comate-ppt',
+        name: 'PPT 制作',
+        roleName: 'PPT 创作助理',
+        capabilities: [
+          { id: 'ppt-generation', name: 'PPT生成' },
+          { id: 'document-delivery-check', name: '文档交付检查' },
+          { id: 'cross-department-material-collection', name: '跨部门材料收集协调' }
+        ],
+        defaultActivity: 'PPT 方案整理',
+        purpose: '根据提供的材料策划和生成演示文稿',
+        placeholder: '上传材料并说明汇报对象、时长和页面数量',
+        demoReply: '可以，请添加 Word、PDF、表格或图片材料，并告诉我汇报对象、时长和希望的页面数量。',
+        avatar: 'P',
         time: '昨天',
-        lastMessage: '已识别 3 项高风险事项。',
+        lastMessage: '等待上传项目汇报材料',
         unread: 0,
         messages: [
           {
             type: 'comate',
-            content: '项目风险分析完成：\n\n🔴 高风险\n• 通讯录权限未开通（阻塞用户同步）\n\n🟡 中风险\n• 接口联调延期 2 天\n• 测试环境资源不足\n\n🟢 低风险\n• OA 对接范围待确认'
+            activity: 'PPT 制作准备',
+            content: 'PPT 制作工作区已就绪。\n\n请添加需要整理的材料，并说明：\n• 汇报对象\n• 演讲时长\n• 期望页数\n• 视觉风格\n\n我会先给出内容结构和页面大纲，再生成演示文稿。'
           }
         ]
       },
       {
-        id: 'comate-4',
-        name: '产品发布复盘',
-        kind: 'AI 任务 · 复盘分析',
-        avatar: '发',
+        id: 'comate-minutes',
+        name: '会议纪要',
+        roleName: '会议纪要助理',
+        capabilities: [
+          { id: 'post-meeting-action-loop', name: '会后行动闭环' },
+          { id: 'people-collaboration-profile', name: '人员协作画像' },
+          { id: 'task-management-tracking', name: '任务管理与跟踪' }
+        ],
+        defaultActivity: '会议纪要整理',
+        purpose: '整理会议录音、转写稿、结论和行动项',
+        placeholder: '添加会议录音或转写稿，生成纪要与行动项',
+        demoReply: '可以，添加录音或转写稿后，我会提取结论、责任人、截止时间和待确认事项。',
+        avatar: '会',
+        time: '昨天',
+        lastMessage: '等待添加会议录音或转写稿',
+        unread: 0,
+        messages: [
+          {
+            type: 'comate',
+            activity: '会议纪要准备',
+            content: '会议纪要工作区已就绪。\n\n添加会议录音、转写稿或聊天记录后，我将固定输出：\n• 会议结论\n• 行动项与责任人\n• 截止时间\n• 风险和待确认事项'
+          }
+        ]
+      },
+      {
+        id: 'comate-weekly',
+        name: '周报生成',
+        roleName: '周报助理',
+        capabilities: [
+          { id: 'periodic-report-generation', name: '日/周/月报生成' },
+          { id: 'document-delivery-check', name: '文档交付检查' },
+          { id: 'data-anomaly-alert', name: '数据异动告警' }
+        ],
+        defaultActivity: '周报汇总',
+        purpose: '汇总本周进展、风险和下周计划',
+        placeholder: '添加本周材料，生成结构化周报',
+        demoReply: '请添加本周任务、会议纪要或项目资料，我会整理为进展、风险和下周计划。',
+        avatar: '周',
         time: '上周',
-        lastMessage: '已生成发布复盘报告。',
+        lastMessage: '等待汇总本周项目材料',
         unread: 0,
         messages: [
           {
             type: 'comate',
-            content: '产品发布复盘完成：\n\n发布目标\n• 新功能上线率：100%\n• 用户反馈收集：156 条\n• 系统稳定性：99.9%\n\n改进建议\n• 提前准备回滚方案\n• 增加灰度发布比例'
+            activity: '周报工作区准备',
+            content: '周报工作区已就绪。请添加本周材料，我会整理为：本周进展、关键成果、风险阻塞和下周计划。'
+          }
+        ]
+      },
+      {
+        id: 'comate-reminder',
+        name: '临期任务提醒',
+        roleName: '任务提醒助理',
+        capabilities: [
+          { id: 'deadline-reminder', name: '临期任务提醒' },
+          { id: 'task-management-tracking', name: '任务管理与跟踪' },
+          { id: 'today-task-summary', name: '今日任务汇总' }
+        ],
+        defaultActivity: '临期任务检查',
+        purpose: '追踪临期、逾期和需要催办的事项',
+        placeholder: '查询临期任务，例如：未来 3 天有哪些事项到期',
+        demoReply: '你可以查询今天、未来 3 天或本周到期的事项，我会按紧急程度整理。',
+        avatar: '提',
+        time: '上周',
+        lastMessage: '发现 2 项今天到期的任务',
+        unread: 2,
+        messages: [
+          {
+            type: 'comate',
+            activity: '临期任务检查',
+            content: '已发现 2 项今天到期的任务，以及 1 项将在未来 3 天内到期的任务。需要时我可以按紧急程度继续展开。'
+          }
+        ]
+      },
+      {
+        id: 'comate-alert',
+        name: '数据异动告警',
+        roleName: '数据分析助理',
+        capabilities: [
+          { id: 'data-anomaly-alert', name: '数据异动告警' },
+          { id: 'periodic-report-generation', name: '日/周/月报生成' },
+          { id: 'document-delivery-check', name: '文档交付检查' }
+        ],
+        defaultActivity: '数据异动分析',
+        purpose: '分析业务数据变化和异常信号',
+        placeholder: '选择数据源或上传表格，检查异常变化',
+        demoReply: '请添加表格或选择业务数据源，我会检查异常变化并说明影响。',
+        avatar: '数',
+        time: '7 月 25 日',
+        lastMessage: '等待选择需要监控的数据源',
+        unread: 0,
+        messages: [
+          {
+            type: 'comate',
+            activity: '数据源检查',
+            content: '数据异动工作区已就绪。请添加表格或选择业务数据源，我会标出异常变化、可能原因和影响范围。'
           }
         ]
       }
@@ -250,39 +267,12 @@ window.DataService = (() => {
   };
 
   return {
-    getWorkContext: () => workContextGroups,
     getComateSessions: () => liveOrDemo(() => data.comateSessions, '/comate/sessions'),
     getTodoList: () => liveOrDemo(allTodos, '/todo/list'),
     getOATodos,
     getOAWorkflowDetail,
     getTaskDetail,
     getOADepartments,
-    getDemoScenario(prompt) {
-      const scenarios = {
-        '整理会议纪要': {
-          userMessage: '帮我整理今天的项目周会纪要，提取关键结论、责任人和待确认事项',
-          response: {
-            content: '会议纪要整理完成，以下是结构化结果：\n\n会议结论\n• 协作空间 V2.0 进入开发阶段\n• WPS 原生能力接入方案已确认，通讯录优先\n• OA 对接范围缩小至待办审批\n\n责任人与时间\n• 刘洋：完成接口联调（本周五前）\n• 王蕾：准备产品发布会物料（下周一前）\n• 陈静：协调 OA 需求调研（下周三前）\n\n待确认问题\n• 中栏 Comate 嵌入技术方案需金山确认\n• 通讯录权限开通时间未定',
-            files: [{ type: 'DOCX', name: '项目周会纪要_整理版.docx', icon: 'W' }]
-          }
-        },
-        '汇总项目周报': {
-          userMessage: '汇总本周项目进展，生成周报表格',
-          response: {
-            content: '本周项目周报汇总完成：\n\n本周进展\n• 协作空间 V2.0 设计评审通过\n• 前端框架搭建完成，核心组件进入联调\n• WPS 原生能力接入方案已确认\n\n风险与阻塞\n• 接口联调延期 2 天，需协调测试资源\n• 待开通通讯录权限影响用户同步\n\n下周计划\n• 完成接口联调和单元测试\n• 启动 OA 需求调研\n• 准备产品发布会演示素材',
-            files: [{ type: 'XLSX', name: '项目周报_Q3_W3.xlsx', icon: 'X' }]
-          }
-        },
-        '识别风险与待办': {
-          userMessage: '分析当前项目风险，识别需要创建 OA 待办的事项',
-          response: {
-            content: '风险分析完成，以下事项建议创建 OA 待办：\n\n风险等级\n🔴 高风险：通讯录权限未开通，影响用户同步\n🟡 中风险：接口联调延期 2 天\n🟢 低风险：OA 对接范围待确认\n\n建议动作\n• 联系 WPS 技术支持开通 kso.contact.read 权限\n• 协调测试资源优先解决联调阻塞\n• 安排 OA 需求调研会议\n\n已形成 OA 待办草稿（演示）\n请在右侧点击 "新建待办" 确认创建以下待办：\n1. 申请通讯录权限（审批流程）\n2. 接口联调资源协调（任务）\n3. OA 需求调研会议（日程）\n\n注意：当前为演示模式，待办需手动确认创建',
-            files: []
-          }
-        }
-      };
-      return scenarios[prompt] || null;
-    },
     async createTodo({ title, status }) {
       if (AppConfig.mode !== 'demo') {
         throw new Error('正式待办写入需要用户确认，当前 live 阶段仅开放只读接口');

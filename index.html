@@ -4,26 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>企业智能工作台</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app-shell">
-    <!-- 左栏：WPS 工作上下文 -->
-    <aside class="context-panel" aria-label="工作上下文">
+    <!-- 左栏：专职工作会话目录 -->
+    <aside class="context-panel" aria-label="智能体会话">
       <header class="context-header">
         <div>
-          <h1>工作上下文</h1>
-          <p class="context-subtitle">WPS 内容 · 演示数据</p>
+          <h1>智能体会话</h1>
+          <p class="context-subtitle">一个会话 · 专注一类工作</p>
         </div>
+        <button id="newSessionBtn" class="session-add-btn" aria-label="新建专职会话">＋</button>
       </header>
-      <div class="context-body">
-        <div class="work-package">
-          <h2 class="work-package-title">项目周会复盘</h2>
-          <p class="work-package-hint">选择需要处理的 WPS 内容，交由 Comate 分析</p>
+      <div class="session-principle">
+        <span class="session-principle-icon" aria-hidden="true">🔒</span>
+        <div>
+          <strong>专职工作区</strong>
+          <p>每类工作独立记忆，所需能力协同完成</p>
         </div>
-        <div id="contextCards" class="context-cards" aria-label="WPS 上下文卡片"></div>
-        <div id="contextSummaryInline" class="context-summary-inline" aria-live="polite"></div>
       </div>
+      <div id="sessionList" class="session-list" role="listbox" aria-label="专职智能体会话列表"></div>
     </aside>
 
     <!-- 左栏拖拽条 -->
@@ -32,45 +34,26 @@
     <!-- 中栏：Comate 智能处理 -->
     <section class="comate-panel" aria-label="智能协作任务">
       <header class="comate-header">
-        <div>
-          <h1>智能协作任务</h1>
-          <p class="task-subtitle">WPS Comate · 演示模式</p>
+        <div class="active-session-heading">
+          <div class="active-session-title-row">
+            <h1 id="activeSessionTitle">今日任务</h1>
+            <span id="activeSessionRole" class="active-role-badge">今日任务助理</span>
+          </div>
+          <p id="activeSessionPurpose" class="task-subtitle">每天汇总日程、待办和重点工作</p>
         </div>
         <div class="header-actions">
           <span class="mode-badge">演示模式</span>
-          <button id="newTaskBtn" class="new-task-btn" aria-label="新建任务">＋ 新建任务</button>
-          <details class="history-popover" id="historyPopover">
-            <summary class="history-toggle-btn" id="historyToggleBtn" aria-label="历史任务">历史任务</summary>
-            <div id="historyList" class="history-list" role="listbox" aria-label="历史任务列表"></div>
-          </details>
         </div>
       </header>
       <div class="comate-content">
         <section class="chat-area">
-          <div id="contextSummary" class="context-summary" aria-live="polite"></div>
-          <div class="demo-flow-hint">
-            <span>1 选择 WPS 内容</span>
-            <span>→</span>
-            <span>2 Comate 分析处理</span>
-            <span>→</span>
-            <span>3 企业承接待办</span>
-          </div>
-          <section class="new-task-hero" aria-label="新任务启动">
-            <div class="comate-mark">◔</div>
-            <h2>有什么可以帮你？</h2>
-            <div class="quick-demos" role="group" aria-label="快捷演示场景">
-              <button class="quick-demo-btn" data-demo-prompt="整理会议纪要"><span class="quick-icon">📋</span><span class="quick-label">整理会议纪要</span></button>
-              <button class="quick-demo-btn" data-demo-prompt="汇总项目周报"><span class="quick-icon">📊</span><span class="quick-label">汇总项目周报</span></button>
-              <button class="quick-demo-btn" data-demo-prompt="识别风险与待办"><span class="quick-icon">⚠️</span><span class="quick-label">识别风险与待办</span></button>
-            </div>
-          </section>
           <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
           <div class="chat-input-area">
             <div class="comate-composer">
-              <textarea id="chatInput" placeholder="描述你想完成的任务，输入 @ 可以添加 WPS 内容" rows="2"></textarea>
+              <textarea id="chatInput" placeholder="继续询问今日任务，例如：只看今天到期的事项" rows="2"></textarea>
               <div class="toolbar">
                 <div class="composer-tools">
-                  <button class="round-tool" data-demo-action="添加 WPS 内容" aria-label="添加 WPS 内容">＋</button>
+                  <button class="round-tool" data-demo-action="添加材料" aria-label="添加材料">＋</button>
                 </div>
                 <div class="composer-actions">
                   <button id="sendBtn" class="send-btn" disabled aria-label="发送消息">↑</button>
@@ -117,6 +100,46 @@
     </aside>
   </main>
   <button id="todoToggle" class="todo-toggle" aria-controls="todoPanel" aria-expanded="false">执行</button>
+  <div id="newSessionModal" class="modal-overlay" aria-hidden="true">
+    <section class="modal session-modal" role="dialog" aria-modal="true" aria-labelledby="newSessionModalTitle">
+      <div class="modal-heading">
+        <div>
+          <h2 id="newSessionModalTitle">新建专职工作会话</h2>
+          <p>定义一类长期工作，并为它配置需要协同的能力。</p>
+        </div>
+        <button id="sessionCloseBtn" class="icon-button" type="button" aria-label="关闭新建会话">×</button>
+      </div>
+      <label>
+        会话名称
+        <input id="sessionNameInput" maxlength="20" placeholder="例如：客户方案">
+      </label>
+      <label>
+        工作职责
+        <textarea id="sessionPurposeInput" maxlength="80" rows="2" placeholder="例如：根据客户材料持续产出汇报方案"></textarea>
+      </label>
+      <fieldset class="capability-fieldset">
+        <legend>可选技能</legend>
+        <p>可多选，一个工作会话可以组合多个技能完成任务。</p>
+        <div class="capability-options">
+          <label><input type="checkbox" name="sessionCapability" value="today-task-summary" data-name="今日任务汇总" checked>今日任务汇总</label>
+          <label><input type="checkbox" name="sessionCapability" value="post-meeting-action-loop" data-name="会后行动闭环">会后行动闭环</label>
+          <label><input type="checkbox" name="sessionCapability" value="data-anomaly-alert" data-name="数据异动告警">数据异动告警</label>
+          <label><input type="checkbox" name="sessionCapability" value="people-collaboration-profile" data-name="人员协作画像">人员协作画像</label>
+          <label><input type="checkbox" name="sessionCapability" value="deadline-reminder" data-name="临期任务提醒">临期任务提醒</label>
+          <label><input type="checkbox" name="sessionCapability" value="ppt-generation" data-name="PPT生成">PPT生成</label>
+          <label><input type="checkbox" name="sessionCapability" value="task-management-tracking" data-name="任务管理与跟踪" checked>任务管理与跟踪</label>
+          <label><input type="checkbox" name="sessionCapability" value="document-delivery-check" data-name="文档交付检查">文档交付检查</label>
+          <label><input type="checkbox" name="sessionCapability" value="cross-department-material-collection" data-name="跨部门材料收集协调">跨部门材料收集协调</label>
+          <label><input type="checkbox" name="sessionCapability" value="periodic-report-generation" data-name="日/周/月报生成">日/周/月报生成</label>
+          <label><input type="checkbox" name="sessionCapability" value="skill-development-spec" data-name="技能开发规范">技能开发规范</label>
+        </div>
+      </fieldset>
+      <div class="modal-actions">
+        <button id="sessionCancelBtn" type="button">取消</button>
+        <button id="sessionCreateBtn" class="primary-button" type="button">创建并进入</button>
+      </div>
+    </section>
+  </div>
   <div id="todoModal" class="modal-overlay" aria-hidden="true">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="todoModalTitle">
       <h2 id="todoModalTitle">新建待办</h2>

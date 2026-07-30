@@ -12,14 +12,11 @@
 
   // 订阅状态变化，触发渲染
   stateManager.subscribe((state) => {
-    window.Renderer.renderContextCards(state, {
-      onToggleContext: (id) => stateManager.toggleContext(id)
+    window.Renderer.renderSessionList(state, {
+      onSwitchSession: (id) => stateManager.switchChat(id)
     });
-    window.Renderer.renderContextSummary(state);
+    window.Renderer.renderSessionHeader(state);
     window.Renderer.updateComposerPlaceholder(state);
-    window.Renderer.renderHistory(state, {
-      onSwitchChat: (id) => stateManager.switchChat(id)
-    });
     window.Renderer.renderMessages(state, {
       onToast: (msg) => window.Renderer.toast(msg)
     });
@@ -175,7 +172,6 @@
 
     if (!content || !chat || state.replyPending) return;
 
-    stateManager.setState({ isNewTask: false });
     stateManager.addMessage({ type: 'user', content });
     input.value = '';
     input.style.height = 'auto';
@@ -184,54 +180,10 @@
     window.setTimeout(() => {
       stateManager.addMessage({
         type: 'comate',
-        content: '演示模式：我已识别这是一项办公协作请求。建议先明确责任人、截止日期和需要同步的文档，再将要点添加到待办流程。'
+        activity: chat.defaultActivity,
+        content: chat.demoReply
       });
       stateManager.setState({ replyPending: false });
-    }, AppConfig.demoDelay);
-  }
-
-  // ===== 快速演示场景 =====
-
-  function handleQuickDemo(prompt) {
-    const scenario = DataService.getDemoScenario(prompt);
-    if (!scenario) return;
-
-    const chat = {
-      id: `chat-demo-${Date.now()}`,
-      name: prompt,
-      kind: '演示场景',
-      lastMessage: scenario.userMessage.slice(0, 20),
-      avatar: '演',
-      unread: 0,
-      time: '刚刚',
-      messages: []
-    };
-
-    // 创建会话并切换
-    stateManager.addChat(chat);
-    
-    // 确保退出新任务模式
-    stateManager.setState({ isNewTask: false });
-    
-    // 添加用户消息
-    stateManager.addMessage({ type: 'user', content: scenario.userMessage });
-    
-    // 显示加载状态
-    stateManager.setState({ replyPending: true });
-
-    window.setTimeout(() => {
-      // 添加助手回复（含附件）
-      stateManager.addMessage({
-        type: 'comate',
-        content: scenario.response.content,
-        files: scenario.response.files
-      });
-      
-      // 移除加载状态
-      stateManager.setState({ replyPending: false });
-      
-      // 最后显示完成提示
-      window.Renderer.toast(`Demo 演示：${prompt}场景完成`);
     }, AppConfig.demoDelay);
   }
 
@@ -260,6 +212,61 @@
   }
 
   // ===== 模态框 =====
+
+  function toggleSessionModal(open) {
+    const node = document.getElementById('newSessionModal');
+    node.classList.toggle('active', open);
+    node.setAttribute('aria-hidden', String(!open));
+    if (open) document.getElementById('sessionNameInput').focus();
+  }
+
+  function createSpecialistSession() {
+    const nameInput = document.getElementById('sessionNameInput');
+    const purposeInput = document.getElementById('sessionPurposeInput');
+    const name = nameInput.value.trim();
+    const purpose = purposeInput.value.trim();
+    const capabilities = Array.from(
+      document.querySelectorAll('input[name="sessionCapability"]:checked')
+    ).map((input) => ({
+      id: input.value,
+      name: input.dataset.name
+    }));
+
+    if (!name || !purpose) {
+      window.Renderer.toast('请填写会话名称和工作职责');
+      return;
+    }
+    if (!capabilities.length) {
+      window.Renderer.toast('请至少选择一项技能');
+      return;
+    }
+
+    const session = {
+      id: `comate-custom-${Date.now()}`,
+      name,
+      roleName: `${name}助理`,
+      capabilities,
+      defaultActivity: `${name}处理`,
+      purpose,
+      placeholder: `继续处理${name}相关工作`,
+      demoReply: `好的，我会围绕“${purpose}”继续协助你。当前为演示模式，已配置的技能包括：${capabilities.map((item) => item.name).join('、')}。`,
+      avatar: name.slice(0, 1),
+      time: '刚刚',
+      lastMessage: '工作空间已创建',
+      unread: 0,
+      messages: [{
+        type: 'comate',
+        activity: '工作空间创建',
+        content: `${name}工作区已就绪。\n\n工作职责\n${purpose}\n\n已配置技能\n${capabilities.map((item) => `• ${item.name}`).join('\n')}\n\n你可以现在开始描述第一项工作。`
+      }]
+    };
+
+    stateManager.addSession(session);
+    nameInput.value = '';
+    purposeInput.value = '';
+    toggleSessionModal(false);
+    window.Renderer.toast(`已创建“${name}”工作会话`);
+  }
 
   function toggleModal(open) {
     const node = document.getElementById('todoModal');
@@ -316,17 +323,22 @@
 
   async function init() {
     try {
-      // 加载上下文卡片
-      stateManager.setState({ contextGroups: DataService.getWorkContext() });
-
-      // 加载 Comate 会话
+      // 加载专职工作会话
       const sessions = await DataService.getComateSessions();
       const comateSessions = sessions.length ? sessions : [{
         id: 'empty-chat',
-        name: '新对话',
-        kind: '新任务',
+        name: '今日任务',
+        roleName: '今日任务助理',
+        capabilities: [
+          { id: 'today-task-summary', name: '今日任务汇总' },
+          { id: 'task-management-tracking', name: '任务管理与跟踪' }
+        ],
+        defaultActivity: '今日任务汇总',
+        purpose: '每天汇总日程、待办和重点工作',
+        placeholder: '询问今天需要处理的工作',
+        demoReply: '当前没有可展示的任务。',
         lastMessage: '等待输入任务',
-        avatar: '新',
+        avatar: '今',
         unread: 0,
         time: '刚刚',
         messages: []
@@ -349,30 +361,13 @@
 
     // 绑定事件
 
-    // 快速演示按钮
-    document.querySelectorAll('[data-demo-prompt]').forEach((button) => {
-      button.addEventListener('click', () => handleQuickDemo(button.dataset.demoPrompt));
-    });
-
-    // 新任务按钮
-    const newTaskBtn = document.getElementById('newTaskBtn');
-    if (newTaskBtn) {
-      newTaskBtn.addEventListener('click', () => {
-        const chat = {
-          id: `chat-${Date.now()}`,
-          name: '新对话',
-          kind: '新任务',
-          lastMessage: '等待输入任务',
-          avatar: '新',
-          unread: 0,
-          time: '刚刚',
-          messages: []
-        };
-        stateManager.addChat(chat);
-        stateManager.setState({ isNewTask: true });
-        document.getElementById('chatInput').focus();
-      });
+    const newSessionBtn = document.getElementById('newSessionBtn');
+    if (newSessionBtn) {
+      newSessionBtn.addEventListener('click', () => toggleSessionModal(true));
     }
+    document.getElementById('sessionCloseBtn').addEventListener('click', () => toggleSessionModal(false));
+    document.getElementById('sessionCancelBtn').addEventListener('click', () => toggleSessionModal(false));
+    document.getElementById('sessionCreateBtn').addEventListener('click', createSpecialistSession);
 
     // 演示操作 Toast
     document.querySelectorAll('[data-demo-action]').forEach((button) => {
@@ -437,8 +432,18 @@
 
     // 模态框 Escape
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && document.getElementById('todoModal').classList.contains('active')) {
-        toggleModal(false);
+      if (event.key === 'Escape') {
+        if (document.getElementById('newSessionModal').classList.contains('active')) {
+          toggleSessionModal(false);
+        } else if (document.getElementById('todoModal').classList.contains('active')) {
+          toggleModal(false);
+        }
+      }
+    });
+
+    document.getElementById('newSessionModal').addEventListener('click', (event) => {
+      if (event.target === document.getElementById('newSessionModal')) {
+        toggleSessionModal(false);
       }
     });
 
