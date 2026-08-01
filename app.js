@@ -21,8 +21,11 @@
       onToast: (msg) => window.Renderer.toast(msg)
     });
     
-    // 统一渲染待办面板
-    window.Renderer.renderTodoPanel(state.todoPanel, {
+    // 统一渲染 OA 事项面板；筛选结果来自同一份 todoPanel 数据。
+    window.Renderer.renderTodoPanel({
+      ...state.todoPanel,
+      items: stateManager.getFilteredTodos()
+    }, {
       onSelectTask: (taskId) => loadTaskDetail(taskId),
       onBackToList: () => stateManager.clearTaskDetail(),
       onRetry: () => loadTodos()
@@ -191,7 +194,6 @@
 
   async function createTodo() {
     const title = document.getElementById('todoTitleInput').value.trim();
-    const status = document.getElementById('todoTypeSelect').value;
 
     if (!title) {
       window.Renderer.toast('请填写待办标题');
@@ -199,10 +201,19 @@
     }
 
     try {
-      const todo = await DataService.createTodo({ title, status });
+      const todo = await DataService.createTodo({ title });
       stateManager.setState(prev => ({
-        todos: [todo, ...prev.todos]
+        todos: [todo, ...prev.todos],
+        todoStatus: 'pending',
+        todoPanel: {
+          ...prev.todoPanel,
+          status: 'success',
+          items: [todo, ...prev.todoPanel.items]
+        }
       }));
+      document.querySelectorAll('.status-btn').forEach((button) =>
+        button.classList.toggle('active', button.dataset.status === 'pending')
+      );
       document.getElementById('todoTitleInput').value = '';
       toggleModal(false);
       window.Renderer.toast('待办已创建并保存到本机');
