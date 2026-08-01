@@ -78,19 +78,20 @@
         <button id="todoCloseBtn" class="icon-button mobile-only" aria-label="关闭面板">×</button>
       </header>
 
-      <!-- 待办区域（统一面板） -->
+      <!-- OA 事项区域（统一面板） -->
       <div class="todo-section">
         <div class="todo-section-header">
-          <h3>OA 待办</h3>
+          <h3>OA 事项</h3>
           <span class="demo-badge">演示数据</span>
         </div>
         <div class="todo-filter">
-          <div class="segmented" role="group" aria-label="待办状态">
-            <button class="status-btn active" data-status="all">全部</button>
-            <button class="status-btn" data-status="approving">审批中</button>
-            <button class="status-btn" data-status="completed">已结束</button>
+          <div class="segmented" role="group" aria-label="业务事项分类">
+            <button class="status-btn active" data-status="pending">待办</button>
+            <button class="status-btn" data-status="handled">已办</button>
+            <button class="status-btn" data-status="read">已阅</button>
+            <button class="status-btn" data-status="unread">未阅</button>
           </div>
-          <label class="sr-only" for="todoSearch">搜索待办</label>
+          <label class="sr-only" for="todoSearch">搜索事项</label>
           <input id="todoSearch" placeholder="搜索标题或编号">
           <p id="todoCount" class="todo-count"></p>
         </div>
@@ -144,7 +145,7 @@
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="todoModalTitle">
       <h2 id="todoModalTitle">新建待办</h2>
       <label>标题<input id="todoTitleInput" maxlength="100" placeholder="请输入待办标题"></label>
-      <label>状态<select id="todoTypeSelect"><option value="approving">审批中</option><option value="completed">已结束</option></select></label>
+      <p class="modal-hint">新建事项默认进入“待办”。</p>
       <div class="modal-actions">
         <button id="todoCancelBtn">取消</button>
         <button id="todoConfirmBtn" class="primary-button">创建</button>

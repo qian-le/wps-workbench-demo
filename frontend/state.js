@@ -15,9 +15,9 @@ function createStateManager(initialState = {}) {
     comateSessions: [],
     currentChatId: null,
     
-    // 待办
+    // OA 事项筛选
     todos: [],
-    todoStatus: 'all',
+    todoStatus: 'pending',
     todoQuery: '',
     
     // 聊天状态
@@ -38,10 +38,6 @@ function createStateManager(initialState = {}) {
         error: null
       }
     },
-    
-    // 待办筛选状态
-    todoTab: 'all', // all | approving | completed
-    todoSearch: '',
     
     // Assistant 响应
     assistantResponse: null,
@@ -106,15 +102,15 @@ function createStateManager(initialState = {}) {
   }
 
   /**
-   * 获取筛选后的待办
+   * 获取筛选后的 OA 事项
    * @returns {Object[]}
    */
   function getFilteredTodos() {
-    const q = state.todoQuery.toLowerCase();
-    return state.todos.filter(
+    const q = state.todoQuery.trim().toLowerCase();
+    return state.todoPanel.items.filter(
       todo =>
-        (state.todoStatus === 'all' || todo.status === state.todoStatus) &&
-        (!q || `${todo.title} ${todo.id}`.toLowerCase().includes(q))
+        todo.businessState === state.todoStatus &&
+        (!q || `${todo.title} ${todo.businessNumber || ''} ${todo.id}`.toLowerCase().includes(q))
     );
   }
 

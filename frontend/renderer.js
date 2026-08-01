@@ -217,12 +217,16 @@ function renderTodos(state, filteredTodos, actions = {}) {
  */
 function renderTodoPanel(todoPanelState, actions = {}) {
   const container = $('todoPanelContent');
+  const countEl = $('todoCount');
   if (!container) return;
   
   const { status, items, error, selectedTaskId, detail, source, mode } = todoPanelState;
   
   // 清空容器
   container.replaceChildren();
+  if (countEl) {
+    countEl.textContent = status === 'success' ? `共 ${items.length} 条事项` : '';
+  }
   
   // 如果有选中的任务，显示详情
   if (selectedTaskId && detail.status !== 'idle') {
@@ -241,7 +245,7 @@ function renderTodoPanel(todoPanelState, actions = {}) {
       break;
       
     case 'empty':
-      container.append(make('div', '暂无待办事项', 'oa-empty'));
+      container.append(make('div', '暂无事项', 'oa-empty'));
       break;
       
     case 'success':
@@ -249,7 +253,7 @@ function renderTodoPanel(todoPanelState, actions = {}) {
       break;
       
     default:
-      container.append(make('div', '暂无待办事项', 'oa-empty'));
+      container.append(make('div', '暂无事项', 'oa-empty'));
   }
 }
 
@@ -280,7 +284,7 @@ function renderErrorState(container, error, actions) {
  */
 function renderTodoList(container, items, actions) {
   if (!items || !items.length) {
-    container.append(make('div', '暂无待办事项', 'oa-empty'));
+    container.append(make('div', '当前分类暂无事项', 'oa-empty'));
     return;
   }
   
@@ -296,10 +300,18 @@ function renderTodoList(container, items, actions) {
                           todo.priority === 'high' ? 'priority-high' : '';
     if (priorityClass) title.classList.add(priorityClass);
     
-    const statusLabel = todo.status === 'pending' ? '待处理' :
-                        todo.status === 'processing' ? '处理中' :
-                        todo.status === 'completed' ? '已完成' : todo.status;
-    const status = make('span', statusLabel, `oa-status ${todo.status}`);
+    const businessStateLabels = {
+      pending: '待办',
+      handled: '已办',
+      read: '已阅',
+      unread: '未阅'
+    };
+    const businessState = businessStateLabels[todo.businessState] ? todo.businessState : 'pending';
+    const status = make(
+      'span',
+      businessStateLabels[businessState],
+      `oa-status business-${businessState}`
+    );
     head.append(title, status);
     
     const info = make('div', null, 'oa-todo-info');

@@ -202,7 +202,9 @@ window.DataService = (() => {
   const getOATodos = async () => {
     if (AppConfig.mode === 'demo') {
       console.log('[DataService] Demo mode: using local OA todos');
-      return window.DemoTaskData.getTodos();
+      const response = window.DemoTaskData.getTodos();
+      const items = [...savedTodos(), ...(response.data?.items || [])];
+      return { ...response, data: { items, total: items.length } };
     }
     try {
       const response = await request('/oa/todos');
@@ -242,6 +244,29 @@ window.DataService = (() => {
     }
     if (AppConfig.mode === 'demo') {
       console.log('[DataService] Demo mode: using local task detail for', taskId);
+      const saved = savedTodos().find((todo) => todo.taskId === taskId);
+      if (saved) {
+        return {
+          success: true,
+          data: {
+            id: saved.taskId,
+            source: { type: 'oa', system: 'local-demo', sourceId: saved.workflowInstanceId },
+            businessNumber: saved.businessNumber,
+            title: saved.title,
+            status: saved.status,
+            priority: saved.priority,
+            applicant: saved.applicant,
+            createdAt: saved.createdAt,
+            deadline: saved.deadline,
+            completedAt: null,
+            currentNode: { id: 'DEMO-NODE', name: '待处理', handlerName: '陈静' },
+            formSummary: [{ label: '事项来源', value: '本机创建的演示待办' }],
+            approvalHistory: [{ nodeName: '创建待办', operatorName: '陈静', action: 'submit', comment: null, operatedAt: saved.createdAt }],
+            relatedResources: []
+          },
+          traceId: `demo-${Date.now()}`
+        };
+      }
       return window.DemoTaskData.getTaskDetail(taskId);
     }
     try {
@@ -273,14 +298,27 @@ window.DataService = (() => {
     getOAWorkflowDetail,
     getTaskDetail,
     getOADepartments,
-    async createTodo({ title, status }) {
+    async createTodo({ title }) {
       if (AppConfig.mode !== 'demo') {
         throw new Error('正式待办写入需要用户确认，当前 live 阶段仅开放只读接口');
       }
+      const timestamp = Date.now();
+      const affairId = `AF${timestamp}`;
+      const createdAt = new Date(timestamp).toISOString();
       const todo = {
-        id: `AP-${Date.now().toString().slice(-6)}`,
+        id: affairId,
+        taskId: `task-${affairId}`,
+        affairId,
+        workflowInstanceId: `WF${timestamp}`,
+        businessNumber: `DEMO-${timestamp.toString().slice(-6)}`,
         title,
-        status: status === 'completed' ? 'completed' : 'approving',
+        businessState: 'pending',
+        status: 'pending',
+        priority: 'normal',
+        applicant: { id: 'DEMO-USER', name: '陈静', department: { id: 'DEMO-DEPT', name: '我的待办' } },
+        createdAt,
+        deadline: null,
+        category: '个人待办',
         owner: '陈静',
         date: '刚刚'
       };

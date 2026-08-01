@@ -12,6 +12,7 @@ const DEMO_TODO_LIST = [
     workflowInstanceId: 'WF20260724001',
     businessNumber: 'AP-2026-018',
     title: '审批 Q3 协作空间预算',
+    businessState: 'pending',
     status: 'pending',
     priority: 'high',
     applicant: { id: 'USER001', name: '张明', department: { id: 'DEPT001', name: '行政部' } },
@@ -26,6 +27,7 @@ const DEMO_TODO_LIST = [
     workflowInstanceId: 'WF20260724002',
     businessNumber: 'AP-2026-017',
     title: '确认销售周会会议纪要',
+    businessState: 'unread',
     status: 'pending',
     priority: 'urgent',
     applicant: { id: 'USER002', name: '李华', department: { id: 'DEPT002', name: '市场部' } },
@@ -40,6 +42,7 @@ const DEMO_TODO_LIST = [
     workflowInstanceId: 'WF20260724004',
     businessNumber: 'AP-2026-012',
     title: '归档产品发布复盘文档',
+    businessState: 'handled',
     status: 'completed',
     priority: 'normal',
     applicant: { id: 'USER004', name: '周敏', department: { id: 'DEPT004', name: '产品部' } },
@@ -47,6 +50,22 @@ const DEMO_TODO_LIST = [
     deadline: '2026-07-24T18:00:00+08:00',
     completedAt: '2026-07-22T09:45:00+08:00',
     category: '项目管理'
+  },
+  {
+    id: 'AF20260724005',
+    taskId: 'task-AF20260724005',
+    affairId: 'AF20260724005',
+    workflowInstanceId: 'WF20260724005',
+    businessNumber: 'NT-2026-006',
+    title: '查阅信息安全制度更新',
+    businessState: 'read',
+    status: 'completed',
+    priority: 'normal',
+    applicant: { id: 'USER005', name: '赵宁', department: { id: 'DEPT005', name: '信息安全部' } },
+    createdAt: '2026-07-22T15:00:00+08:00',
+    deadline: null,
+    completedAt: '2026-07-23T09:10:00+08:00',
+    category: '制度通知'
   }
 ];
 
@@ -139,6 +158,33 @@ const DEMO_TASK_DETAILS = {
       { nodeName: '申请人提交', operatorName: '周敏', action: 'submit', comment: null, operatedAt: '2026-07-20T10:00:00+08:00' },
       { nodeName: '直属主管审批', operatorName: '陈静', action: 'approve', comment: '复盘内容完整，同意归档', operatedAt: '2026-07-21T14:30:00+08:00' },
       { nodeName: '知识库管理员审批', operatorName: '刘洋', action: 'approve', comment: '已归档至产品知识库', operatedAt: '2026-07-22T09:45:00+08:00' }
+    ],
+    relatedResources: []
+  },
+  'task-AF20260724005': {
+    id: 'task-AF20260724005',
+    source: { type: 'oa', system: 'enterprise-oa-demo', sourceId: 'WF20260724005' },
+    businessNumber: 'NT-2026-006',
+    title: '查阅信息安全制度更新',
+    status: 'completed',
+    priority: 'normal',
+    applicant: {
+      id: 'USER005',
+      name: '赵宁',
+      department: { id: 'DEPT005', name: '信息安全部' }
+    },
+    createdAt: '2026-07-22T15:00:00+08:00',
+    deadline: null,
+    completedAt: '2026-07-23T09:10:00+08:00',
+    currentNode: null,
+    formSummary: [
+      { label: '通知类型', value: '信息安全制度更新' },
+      { label: '发布部门', value: '信息安全部' },
+      { label: '阅读状态', value: '已阅' }
+    ],
+    approvalHistory: [
+      { nodeName: '通知发布', operatorName: '赵宁', action: 'submit', comment: null, operatedAt: '2026-07-22T15:00:00+08:00' },
+      { nodeName: '用户查阅', operatorName: '陈静', action: 'complete', comment: null, operatedAt: '2026-07-23T09:10:00+08:00' }
     ],
     relatedResources: []
   }

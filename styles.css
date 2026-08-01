@@ -1589,6 +1589,26 @@ h2 { font-size: 16px; }
   color: #2e7d32;
 }
 
+.oa-status.business-pending {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.oa-status.business-handled {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.oa-status.business-read {
+  background: #eef1f5;
+  color: #5f6b7a;
+}
+
+.oa-status.business-unread {
+  background: #fff3e0;
+  color: #c25b00;
+}
+
 .oa-todo-info {
   display: flex;
   gap: 12px;
